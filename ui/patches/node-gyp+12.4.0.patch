@@ -1,0 +1,32 @@
+diff --git a/node_modules/node-gyp/lib/install.js b/node_modules/node-gyp/lib/install.js
+index 3580cdd..3d0398e 100644
+--- a/node_modules/node-gyp/lib/install.js
++++ b/node_modules/node-gyp/lib/install.js
+@@ -231,12 +231,21 @@ async function install (gyp, argv) {
+                 contentShasums[filename] = checksum
+                 log.verbose('content checksum', filename, checksum)
+               }),
+-              tar.extract({
+-                strip: 1,
+-                cwd: tarExtractDir,
+-                filter: isValid,
+-                onwarn
+-              })
++              async (source) => {
++                // tar 8 takes the archive as `input`. The wrapper has no
++                // return(), so the rest can still be read for the checksum.
++                const chunks = source[Symbol.asyncIterator]()
++                await tar.extract({
++                  input: { [Symbol.asyncIterator]: () => ({ next: () => chunks.next() }) },
++                  strip: 1,
++                  cwd: tarExtractDir,
++                  filter: isValid,
++                  onwarn
++                })
++                while (!(await chunks.next()).done) {
++                  // reading is enough
++                }
++              }
+             )
+           } catch (err) {
+           // something went wrong downloading the tarball?
