@@ -448,6 +448,14 @@ input CreateUserInput {
 
 **Location**: `/ui`
 
+#### Dependency overrides
+
+`ui/package.json` forces patched versions of `pacote`, `node-gyp`, `tar`, `glob` and `minimatch`
+because the UI5 CLI does not yet allow them. `tar` 8 changed its API, so the patches in
+`ui/patches/` adapt `pacote` and `node-gyp`; `npm install` applies them through `patch-package`.
+Node.js 22 or newer is required. Remove the overrides and patches once the upstream packages
+support `tar` 8.
+
 #### Structure
 
 ```

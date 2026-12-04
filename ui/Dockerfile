@@ -3,6 +3,7 @@ FROM node:26-bookworm AS build
 WORKDIR /app
 
 COPY package*.json ./
+COPY patches ./patches
 
 RUN npm install
 
